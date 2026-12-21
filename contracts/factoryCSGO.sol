@@ -42,6 +42,10 @@ contract CSGOFactory {
         CSGO(payable(address(CSGOGames[_gameIndex]))).cancelGame();
     }
 
+    function freezeEntries(uint256 _gameIndex) public onlyOwner {
+        CSGO(payable(address(CSGOGames[_gameIndex]))).freezeEntries();
+    }
+
     function endGame(uint256 _gameIndex) public onlyOwner {
         CSGO(payable(address(CSGOGames[_gameIndex]))).endGame();
     }

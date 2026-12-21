@@ -15,6 +15,11 @@ if (PVT_KEY && AMOY_RPC_URL) {
 }
 
 module.exports = {
-  solidity: "0.8.13",
+  solidity: {
+    version: "0.8.13",
+    // Each factory embeds its game's bytecode, so without the optimizer the
+    // factories exceed the 24 KB contract-size limit and can't be deployed.
+    settings: { optimizer: { enabled: true, runs: 200 } },
+  },
   networks,
 };
