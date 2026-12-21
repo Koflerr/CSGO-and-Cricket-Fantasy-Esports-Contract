@@ -1,24 +1,17 @@
+'use strict';
 const hre = require("hardhat");
 
+// Deploys both contest factories. Each factory then creates one contest
+// contract per match via createGame().
 async function main() {
-  // Hardhat always runs the compile task when running scripts with its command
-  // line interface.
-  //
-  // If this script is run directly using `node` you may want to call compile
-  // manually to make sure everything is compiled
-  // await hre.run('compile');
-
-  // We get the contract to deploy
-  const Funzofi = await hre.ethers.getContractFactory("FunzofiFactory");
-  const funzofi = await Funzofi.deploy();
-
-  await funzofi.deployed();
-
-  console.log("Contract deployed to:", funzofi.address);
+  for (const name of ["CSGOFactory", "CricketFactory"]) {
+    const Factory = await hre.ethers.getContractFactory(name);
+    const factory = await Factory.deploy();
+    await factory.deployed();
+    console.log(`${name} deployed to ${factory.address} on ${hre.network.name}`);
+  }
 }
 
-// We recommend this pattern to be able to use async/await everywhere
-// and properly handle errors.
 main()
   .then(() => process.exit(0))
   .catch((error) => {
