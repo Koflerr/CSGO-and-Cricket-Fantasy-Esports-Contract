@@ -42,6 +42,10 @@ contract CricketFactory {
         Cricket(payable(address(CricketGames[_gameIndex]))).cancelGame();
     }
 
+    function freezeEntries(uint256 _gameIndex) public onlyOwner {
+        Cricket(payable(address(CricketGames[_gameIndex]))).freezeEntries();
+    }
+
     function endGame(uint256 _gameIndex) public onlyOwner {
         Cricket(payable(address(CricketGames[_gameIndex]))).endGame();
     }

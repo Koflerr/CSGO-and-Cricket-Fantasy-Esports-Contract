@@ -9,8 +9,6 @@
     "hardhat": "^2.11.2"
   },
   "dependencies": {
-    "@truffle/hdwallet-provider": "^2.0.4",
-    "dotenv": "^16.0.0",
-    "web3": "^1.7.1"
+    "dotenv": "^16.0.0"
   }
 }

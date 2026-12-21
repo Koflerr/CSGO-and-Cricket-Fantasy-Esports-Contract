@@ -7,3 +7,8 @@ typechain
 #Hardhat files
 cache
 artifacts
+
+# Frontend build output, local overrides and local-chain deployments
+dist
+.env.local
+frontend/src/contract/deployment.*.json

@@ -24,7 +24,8 @@ contract CSGO {
         ON_GOING,
         ENTRY_FREEZED,
         ENDED,
-        COMPLETED
+        COMPLETED,
+        CANCELLED
     }
 
     // all the static variables holding the contract details
@@ -41,6 +42,8 @@ contract CSGO {
     mapping(address => uint256) public users; //  the users variable keep track of the number of entries from a single account
     entry[] public entries; //  the entries variable consits of the team data formed by the user for a particular entry
     entry[] public gameResult; //  the gameResult variable consits of the final rank list of the team along with their score in a sorted manner
+    string[] private playerIds; // ordered list of player ids so the UI can list the roster
+    bool public prizePaid; // set once the prize pool has been paid out
 
     // Modifier to give access only to the owner of the contract
     modifier onlyOwner() {
@@ -92,6 +95,7 @@ contract CSGO {
 
         // Loading the players data and initializing with 0 kills, 0 assists, 0 mvps
         for (uint256 i = 0; i < playersList.length; i++) {
+            playerIds.push(playersList[i].playerId);
             players[playersList[i].playerId] = player(
                 playersList[i].playerId,
                 playersList[i].playerName,
@@ -108,6 +112,7 @@ contract CSGO {
             "Sorry! You have exceeded the number of entries or Game hasn't started"
         );
         require(msg.value == (entryFee * 1 wei), "Sorry! Incorrect entry fee");
+        require(teamList.length > 0, "Sorry! Pick at least one player");
         bool check = true;
         for (uint256 i = 0; i < teamList.length; i++) {
             if (players[teamList[i]].present == false) {
@@ -130,6 +135,14 @@ contract CSGO {
     }
 
     function cancelGame() public onlyOwner {
+        require(
+            gameStatus == status.NOT_STARTED ||
+                gameStatus == status.ON_GOING ||
+                gameStatus == status.ENTRY_FREEZED,
+            "Sorry! The game can no longer be cancelled"
+        );
+        gameStatus = status.CANCELLED;
+        prizePool = 0;
         for (uint256 i = 0; i < entries.length; i++) {
             payable(entries[i].userAddress).transfer(entryFee * 1 wei);
         }
@@ -145,7 +158,8 @@ contract CSGO {
 
     function endGame() public onlyOwner {
         require(
-            gameStatus == status.ON_GOING,
+            gameStatus == status.ON_GOING ||
+                gameStatus == status.ENTRY_FREEZED,
             "Sorry! Either the game has not already started or it has ended"
         );
         gameStatus = status.ENDED;
@@ -161,7 +175,11 @@ contract CSGO {
     }
 
     function updateScore(player[] memory data) public onlyOwner {
-        require(gameStatus == status.ON_GOING, "Sorry! The hasn't started yet");
+        require(
+            gameStatus == status.ON_GOING ||
+                gameStatus == status.ENTRY_FREEZED,
+            "Sorry! The game isn't in progress"
+        );
         for (uint256 i = 0; i < data.length; i++) {
             if (players[data[i].playerId].present) {
                 players[data[i].playerId].kills = data[i].kills;
@@ -189,7 +207,12 @@ contract CSGO {
             gameStatus == status.COMPLETED,
             "Sorry the winner list generation haven't been completed"
         );
-        payable(gameResult[0].userAddress).transfer(prizePool * 1 wei);
+        require(!prizePaid, "Sorry! The prize has already been paid");
+        require(gameResult.length > 0, "Sorry! There are no entries to pay");
+        prizePaid = true;
+        uint256 amount = prizePool;
+        prizePool = 0;
+        payable(gameResult[0].userAddress).transfer(amount * 1 wei);
     }
 
     function getResultList() public view returns (entry[] memory) {
@@ -204,8 +227,19 @@ contract CSGO {
         return entries;
     }
 
+    function getPlayers() public view returns (player[] memory list) {
+        list = new player[](playerIds.length);
+        for (uint256 i = 0; i < playerIds.length; i++) {
+            list[i] = players[playerIds[i]];
+        }
+    }
+
     function destroy() public onlyOwner {
         require(msg.sender == owner, "You are not the owner");
+        require(
+            gameStatus == status.CANCELLED || prizePaid,
+            "Sorry! Entry fees are still held for players"
+        );
         selfdestruct(payable(owner));
     }
 
