@@ -126,6 +126,9 @@ npx hardhat run scripts/deploy.js --network sepolia
 npx hardhat run scripts/seed-demo.js --network sepolia
 ```
 
+Transactions use a fixed 0.05 gwei gas price (set `SEPOLIA_GAS_PRICE_GWEI` in `.env` to change it), so the
+whole deploy and seed costs well under 0.01 Sepolia ETH.
+
 `deploy.js` writes the factory addresses to `frontend/src/contract/deployment.json`. Commit that file and the Pages
 workflow publishes the UI against the new contracts.
 
