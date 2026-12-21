@@ -14,6 +14,7 @@ async function main() {
   for (const name of ["CSGOFactory", "CricketFactory"]) {
     const Factory = await hre.ethers.getContractFactory(name);
     const factory = await Factory.deploy();
+    console.log(`${name}: sent ${factory.deployTransaction.hash}, waiting for it to be mined…`);
     await factory.deployed();
     addresses[name] = factory.address;
     console.log(`${name} deployed to ${factory.address} on ${hre.network.name}`);
